@@ -17,7 +17,7 @@ const prefix = computed(() => (isEn.value ? '/en' : ''))
 const t = computed(() =>
   isEn.value
     ? {
-        pill: 'MaiBot 1.4.3 is out',
+        pill: 'MaiBot 1.5.0 is out',
         introTitle: 'What MaiBot does',
         introSub: 'One process, several bots, all reachable from a browser.',
         cards: [
@@ -63,7 +63,7 @@ const t = computed(() =>
         thanksLink: 'Full list',
       }
     : {
-        pill: '当前版本 1.4.3',
+        pill: '当前版本 1.5.0',
         introTitle: '麦麦能做什么',
         introSub: '一个进程跑多只麦麦，浏览器里完成全部管理。',
         cards: [

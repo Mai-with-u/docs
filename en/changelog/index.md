@@ -5,7 +5,144 @@ description: Feature updates, fixes, and configuration changes across MaiBot rel
 
 # Changelog
 
-Feature changes and fixes for each release, newest first. The current release is 1.4.6.
+Feature changes and fixes for each release, newest first. The current release is 1.5.0.
+
+::: timeline 2026-12-20
+### Core [1.5.0]
+* Back up `data/a-memorix` before upgrading. The memory database upgrades automatically from schema 31 to 34, and older versions cannot open the upgraded database, so rolling back requires restoring that backup.
+* Memory: the Planner can query knowledge packages visible to the current conversation, filter material by installed version, and view sources and adjacent passages. A tool and guide for building knowledge packages from JSON are added.
+* Memory: each of the dual vector pools has its own SQ8 index cache budget. Group topic indexes can be prebuilt offline, reused after restart, and given a temporary directory.
+* Memory: the number of retained graph snapshots is configurable and expired temporary snapshots are cleaned up. Corrupted snapshots are isolated and rebuilt from metadata.
+* Memory: fixed experience searches by person returning nothing, and source revocation deleting unrelated evidence.
+* Memory: vector backfill is marked complete only after files are saved, and can be deferred while retrieval is busy.
+* Person profiles: verification of direct self-statements is extended, and candidates that still fail after three automatic retries are kept for review.
+* Learning: jargon evidence is looked up by source conversation, messages with the same ID but unclear ownership are skipped, and expression updates are merged in batches.
+* Models: tiered pricing can apply on workdays only and exclude specific dates.
+* Models: fixed repeated HTTP 400 errors in multi-turn conversations when a model with thinking enabled uses the Anthropic protocol.
+* Models: truncated tool-call output is rejected, image compression retries are limited, and every actual attempt counts toward usage statistics.
+* Agent: fixed the standalone Agent losing outbound images after context compression and ACP rejecting oversized images. Per-turn and idle timeouts are strictly enforced.
+* Chat: processed message caches are released promptly. Focus checkpoints no longer reread and transcode images, and cross-conversation history trimming and quote resolution are fixed.
+* Chat: voice files are saved before the raw data is cleared, and platform receipts, gateway retries, and multi-conversation binding are fixed.
+* Schedule: due tasks are isolated by conversation, so one invalid timer no longer blocks the others.
+* Stickers: description retention starts counting when the file is deleted, and manual bans are preserved.
+* Plugins: readiness is reported live, and a failed hot restart recovers automatically. Directories are deleted only after a successful uninstall, and operations on plugin directories with duplicate IDs are refused.
+* Configuration: bot setting changes are applied one at a time, and unfinished hot reloads are retried.
+* Performance: memory leaks are addressed, concurrent dashboard statistics are merged, and file text caching and shutdown cleanup are improved.
+
+### WebUI [1.10.12]
+* The memory console gains a guided walkthrough.
+* The statistics page supports a 30-day window, and the simulated loading progress is removed from the home page.
+* Plugin configuration fields have interactive tooltips that copy the field path in one click. Object list subfields support multi-line hints.
+* Model pricing has editors for workdays and excluded dates.
+* The form and source editors share one draft, and backups and drafts are kept when a request fails.
+* Fixed state synchronization issues across chat, monitoring, configuration, models, MCP, plugins, resources, logs, and graph zooming.
+* Database and file operations block the interface less.
+:::
+
+::: timeline 2026-12-12
+### Core [1.4.11]
+* Agent: the standalone Agent keeps a separate context for each group and private chat by default. For a shared session, set `session_scope` under `[agent]` to `"shared"`. dsh Desktop still uses a single desktop session.
+* Agent: raising `max_concurrent_turns` runs tasks from different chats in parallel, while tasks in the same chat stay in order. The default is 1.
+* Agent: three tool permission levels are added: approval required, auto-accept edits, and full access. Full access is the default.
+* Agent: timeouts for a single turn, no progress, and waiting for approval are set separately, and the queue continues after a task times out.
+* Agent: local Agents that only support stdio MCP can use MaiBot's tools. Both the standalone Agent and the external Planner can restore saved ACP sessions.
+* Models: speech recognition gains a Xiaomi MiMo-V2.5-ASR preset, and OpenAI-compatible services can set a custom transcription path with `audio_transcription_path`.
+* Models: text and image embedding can use the native Alibaba Cloud Model Studio or Volcengine Ark protocol through `embedding_protocol`.
+* Chat: after finding a tool with `tool_search`, the model can call it directly in text format.
+* Chat: the Planner gains a switch that removes past text-only analysis from the history.
+* Chat: when the Planner returns only thinking content, MaiBot tries to continue it or asks once more for a clear action.
+* Chat: fixed private chats being woken by the bot's own messages, scheduled wait counts being reset, and math brackets being stripped from replies.
+* Chat: proactive messages read only the current chat stream's history. With multiple accounts, the sending account follows the chat stream, and sending stops with a reason when no single account can be determined.
+* Chat: adapters can redeliver messages that MaiBot failed to receive. Once the platform confirms delivery, the receipt is kept even if storage or callbacks fail.
+* Chat: fixed deleted chat streams reappearing and adapter settings being lost after a failed deletion.
+* Stickers: the original data is kept for retry when saving fails, and stickers in forwarded messages are kept too.
+* Desktop pet: Windows gains a game mode, toggled with `Ctrl+Alt+G` by default, that lets the mouse operate the game underneath.
+* Desktop pet: global shortcuts are customizable on Windows, and panels, menus, and bubbles stay clear of screen edges.
+* Desktop pet: Android loads remote skins on demand and caches them, and an abnormal login state while connecting is fixed.
+* Memory: chat summary progress advances only after the summary is written, and the memory timeline no longer skips records when paging within a chat scope.
+* Plugins: the SDK adds `set_builtin_tool_block_rule` and `remove_builtin_tool_block_rule` to block built-in tools globally or by platform, chat type, or chat stream.
+* Plugins: `database.query` returns error details on failure, and detailed send receipts add `post_delivery_errors`.
+* Plugins: dependencies are resolved against each plugin's own runtime. RPC timeouts include the time spent sending the request, and pending calls are notified at once when the host disconnects.
+* Deployment: Docker images are also published to `ghcr.io/mai-with-u/maibot`, and plugins in the container can call `ffmpeg` directly.
+* Deployment: fixed startup failing on Windows when no console is available.
+* Performance: lookups of latest messages, group member nicknames, and extra prompts are faster, and the expression vector index cache is capped.
+
+### WebUI [1.10.11]
+* A Traditional Chinese (Taiwan) interface is added.
+* View the Agent's task queue, plan, and tool-call progress, approve operations, cancel tasks, reset sessions, and switch session mode and thinking depth.
+* Ask the Agent using a selected chat's context. Results stay in the WebUI unless you allow the reply to be sent back to the original chat.
+* The reasoning process view saves the request and output of every generation by turn.
+* Fixed some events appearing out of order in Mai Observation.
+* Person search covers manual aliases and linked account aliases, and editing a person updates the linked accounts.
+* Long lists render only the entries near the visible area, and some status polling pauses while the browser tab is in the background.
+:::
+
+::: timeline 2026-12-07
+### Core [1.4.10]
+* Chat: repeated tool calls with the same arguments are stopped automatically, and tools matched by `tool_search` join the top-level tool list on demand.
+* Chat: group and private debounce can be adjusted in quick reaction mode, and interruptions per group chat turn are limited.
+* Chat: fixed replies being lost when the reply supplementer called a tool by mistake, and a repetition loop in sticker context.
+* Models: images can be embedded over intranet HTTP, nested Mistral thinking blocks are parsed, and embeddings use the `float` format by default.
+* Models: fixed a crash when processing some JPEG and BMP images.
+* Memory: image description backfill is merged by conversation, avoiding repeated full summaries.
+* Schedule: fixed empty timeout errors being marked as triggered, and failed receipt writes blocking later schedules.
+* Plugins: startup dependency failures are isolated by instance, and archiving works across volumes and resumes after interruption.
+* Performance: database connections and indexes, model connection reuse, the sticker semantic index cache, and desktop pet rendering are optimized.
+* Security: WebUI and desktop pet dependencies are upgraded to resolve security alerts.
+
+### WebUI [1.10.10]
+* Clearing the current display now persists, and hidden messages can be restored in one click.
+* Advanced memory settings gain a switch for memory across chat streams.
+* The model configuration page can fetch a model list and add models in bulk, and embeddings gain an `omit` option.
+* Installing a plugin from a ZIP can overwrite and update an existing one.
+* The database cleanup page shows how many rows a cleanup by days is expected to delete.
+* Fixed the model cost share on the home page, sidebar nickname sync, the global restart entry, selected-item highlighting in the modern theme, and animation display.
+* Fixed false update notices for PyPI installations.
+:::
+
+::: timeline 2026-11-29
+### Core [1.4.9]
+* Models: providers can connect through the Anthropic Messages protocol.
+* Chat: with the option to load all tools on, the Planner can use every tool available in the current chat from the start, which suits models that do not support progressive tool use.
+* Chat: group messages are viewed less often at medium and low frequency. For example, an adjusted frequency of `0.5` gives each message batch a `25%` chance of being viewed.
+* Chat: deciding whether to reply or wait is more stable, and creative replies consider whether the message comes with images, stickers, or voice.
+* Memory: long-term memory is on by default, and related content is recalled from recent topics before a group reply.
+* Memory: fixed some older memories failing to load, and person facts are not written until memory is ready.
+* Jargon: editing and storage are rebuilt. The same term can have different meanings in different chats and sharing groups, or be set as a general entry.
+* Jargon: view the learning clues behind each meaning, move, merge, or copy meanings, and pause automatic updates. Bulk import asks how to handle entries with the same name.
+* Stickers: editing and storage are rebuilt. Drop in several stickers at once with automatic tagging, and choose to overwrite or skip duplicates.
+* Stickers: lock the stickers you want to keep so they are not replaced automatically.
+* Desktop pet: with the local Windows pet, `Ctrl+Alt+M` opens the chat from other applications, and the shortcut is customizable.
+* Desktop pet: the remote Windows pet can remember sign-in details for frequently used servers and shows the last skin first when reconnecting.
+* Desktop pet: continuous reading works with text-only models, and the image recognition wait time is adjustable.
+* Plugins: browse the current bot's images and stickers, or read a specific resource by identifier or path.
+* Plugins: Tavily search can filter by time and site, and web fetching can extract only the passages relevant to the question.
+
+### WebUI [1.10.9]
+* The chat page shows the probability of reading messages, the number of thinking turns so far, and whether the bot will check again while a group is quiet.
+* Mai Observation shows what the current turn's reference content consists of and how many images it includes, with improved task and subagent panels.
+* Each of the three themes has its own motion effects, which can be slowed, sped up, or turned off and follow the system's reduced motion setting. The modern theme updates its liquid glass mobile interface, and the Millennium theme updates its pixel icons and observation sidebar.
+* Row spacing and column width are adjustable on the logs page, and an accidental clear can be undone.
+* Charts and details on the statistics page are rearranged to fit small screens.
+* Sticker management can filter locked stickers, select across pages, and add tags in bulk.
+* Fixed the group nickname and encounter count in person details, and flickering in some tooltips and confirmation dialogs.
+:::
+
+::: timeline 2026-11-20
+### Core [1.4.8]
+* Fixed continuous thinking caused by state not updating at low frequency.
+* Fixed repeated evaluation when a trigger is extended.
+:::
+
+::: timeline 2026-11-18
+### Core [1.4.7]
+* Native TTS and ASR speech recognition can be configured, and plugins can provide custom TTS or ASR.
+* Schedules can record the initiator's name and platform user ID, so group reminders can @ the initiator when due.
+* The QQ official adapter uses raw OpenIDs throughout when mapping is off, and group and QQ numbers from existing bindings when it is on.
+
+### WebUI [1.10.7]
+* Fixed the Mai Observation inspector panel overlapping the floating title bar.
+:::
 
 ::: timeline 2026-11-17
 ### Core [1.4.6]
